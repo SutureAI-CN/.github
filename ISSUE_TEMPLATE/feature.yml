@@ -1,0 +1,24 @@
+name: Feature Request
+description: Propose a new feature or decoupled module/widget
+title: "[Feat] "
+labels: ["feat"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Problem & Goal
+      description: What problem does this solve and what is the desired outcome?
+    validations:
+      required: true
+  - type: textarea
+    id: design
+    attributes:
+      label: Decoupling & Interface Impact
+      description: Which APIs, modules, widgets, or Docker configs are affected?
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria
+      description: How do we verify this feature is done?
+    validations:
+      required: true

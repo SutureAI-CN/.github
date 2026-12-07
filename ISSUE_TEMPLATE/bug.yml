@@ -1,0 +1,33 @@
+name: Bug Report
+description: Report a reproducible defect
+title: "[Bug] "
+labels: ["fix"]
+body:
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: What Happened
+      description: Clear description of the bug and observed behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Run `docker compose up` ...
+        2. Send request to ...
+        3. Observe error ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Docker version, commit SHA, or browser.

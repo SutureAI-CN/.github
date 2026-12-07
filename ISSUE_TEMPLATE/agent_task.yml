@@ -1,0 +1,41 @@
+name: Agent Task
+description: Scoped engineering task designed for an AI coding agent
+title: "[Agent] "
+labels: ["agent-task"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: One-sentence concrete objective for this task.
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Task Type (Keep Docs Separate from Code)
+      options:
+        - Code (feat / fix / refactor)
+        - Docker / CI
+        - Documentation Only (docs)
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Allowed Scope & File Boundaries
+      description: Which directories/modules may be modified, and what is explicitly out of scope?
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria & Verification Commands
+      description: Exact tests, build commands, and Docker checks required before opening a PR.
+      placeholder: |
+        - `pytest` passes offline
+        - `npm run build` exits 0
+        - `docker compose config -q` exits 0
+        - PR top summary written in plain Chinese
+    validations:
+      required: true
