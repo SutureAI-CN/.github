@@ -80,10 +80,53 @@ def check_repo_doc_drift(repo: Path) -> list[Finding]:
 
 
 def check_umbrella_doc_drift(umbrella_root: Path) -> Report:
+    root = umbrella_root.resolve()
     report = Report()
-    for repo in discover_umbrella_repos(umbrella_root.resolve()):
+    service_repos: list[str] = []
+    for repo in discover_umbrella_repos(root):
         kind = detect_repo_kind(repo)
         if kind in {"platform", "scoring", "website"}:
+            service_repos.append(repo.name)
             report.checked_repos.append(repo.name)
             report.findings.extend(check_repo_doc_drift(repo))
+
+    wiki_repo = root / "code" / "wiki"
+    wiki_dir = wiki_repo / "wiki"
+    if wiki_dir.is_dir():
+        report.checked_repos.append("wiki")
+        content_pages = [p for p in wiki_dir.rglob("*.md") if p.name != "INDEX.md"]
+        if not content_pages:
+            report.findings.append(
+                Finding(
+                    check="doc-drift",
+                    severity="warning",
+                    repo="wiki",
+                    path="wiki/INDEX.md",
+                    message=(
+                        "code/wiki is in meta-skeleton state; populate human-reviewed pages "
+                        "manually after major milestones (read-only reminder, never auto-generate)."
+                    ),
+                    fixable=False,
+                )
+            )
+        else:
+            wiki_corpus = "\n".join(
+                p.read_text(encoding="utf-8", errors="ignore") for p in content_pages
+            )
+            unreferenced = [svc for svc in service_repos if svc not in wiki_corpus]
+            if unreferenced:
+                report.findings.append(
+                    Finding(
+                        check="doc-drift",
+                        severity="warning",
+                        repo="wiki",
+                        path="wiki/INDEX.md",
+                        message=(
+                            "Read-only milestone reminder: service repo(s) not yet referenced in "
+                            f"code/wiki/wiki/: {', '.join(unreferenced)} (human review required; do not auto-generate)."
+                        ),
+                        fixable=False,
+                    )
+                )
+
     return report

@@ -93,6 +93,22 @@ def extract_repo_registries(repo: Path, repo_kind: str) -> dict[str, list[str]]:
             if m:
                 registries["frontendSections"] = re.findall(r"""["']([a-z0-9_-]+)["']""", m.group(1))
 
+    elif repo_kind == "wiki":
+        wiki_dir = repo / "wiki"
+        if wiki_dir.is_dir():
+            registries["wikiPages"] = sorted(
+                p.relative_to(wiki_dir).as_posix()
+                for p in wiki_dir.rglob("*.md")
+                if p.name != "INDEX.md"
+            )
+        papers_dir = repo / "papers"
+        if papers_dir.is_dir():
+            registries["paperCards"] = sorted(
+                p.relative_to(papers_dir).as_posix()
+                for p in papers_dir.rglob("*.md")
+                if p.name != "INDEX.md"
+            )
+
     return registries
 
 
