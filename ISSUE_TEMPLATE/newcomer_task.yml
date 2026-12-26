@@ -1,0 +1,42 @@
+name: 新成员横向任务（走查 / 调研 / 实测验证）
+description: 面向团队成员的非编码横向课题（项目体验走查、文献/竞品调研、系统黑盒实测验证与简短报告）
+title: "[Task] "
+labels: ["good first issue", "docs"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        本模板用于发起或认领**非核心编码类**横向任务。流程与报告模板请参考 [SutureAI-CN 新成员参与指南](https://github.com/SutureAI-CN/.github/blob/main/CONTRIBUTING.md)。
+  - type: dropdown
+    id: task_type
+    attributes:
+      label: 任务类型
+      options:
+        - 1. 项目走查与文档体验
+        - 2. 专题调研与资料收集（论文 / 数据集 / 竞品 / 硬件机位）
+        - 3. 系统实测与评分效果验证（黑盒测试 / 样本核对 / 时间锚点标注）
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: 任务背景与具体问题
+      description: 用 2～4 句话说明本次想搞清楚什么问题，或需要验证哪条功能/评分场景。
+    validations:
+      required: true
+  - type: textarea
+    id: deliverables
+    attributes:
+      label: 期望交付物
+      description: 完成后直接在本 Issue 评论区回贴一页式简短报告 + 资料链接，并将发现的具体问题单开新 Issue。
+      value: |
+        - 一页式中文简短报告（直接回贴在本 Issue 评论区，结论先行）
+        - 附带原始资料索引或共享盘链接（论文 PDF、视频、截图严禁直接提交到 Git 代码库）
+        - 衍生新 Issue 列表（如实测中发现具体 Bug、评分误判或文档缺口）
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: 相关入口与参考线索（可选）
+      description: 相关仓库、文档链接、测试视频名称或预计反馈时间。

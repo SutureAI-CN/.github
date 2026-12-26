@@ -15,12 +15,14 @@
   3. Bounded mechanical remediation (`eco_doctor.py fix`, `.gitattributes`/`.gitignore` alignment, `.tmp/` cleanup, `.env.example` stub sync, `ruff` formatting).
   4. Auditing whether newly added capabilities registered properly in L2 `docs/extension-playbook.md` and `contracts/scoring-result.v1.golden.json`.
   5. Filing structured `[Inspection]` Issues (`ISSUE_TEMPLATE/inspection_report.yml`) when architectural, contract, or test defects require a Feature/Code or Docs Agent.
+  6. Preserving human newcomer accessibility: verifying public `CONTRIBUTING.md` and `ISSUE_TEMPLATE/newcomer_task.yml` stay intact, and treating human-filed verification/bug Issues as authoritative upstream signals.
 - **Strictly Forbidden**:
   - Mixing product feature development into maintenance PRs.
   - Editing `archive/` or exposing `InnovationFactory/admin-private/`.
   - Force-pushing, committing directly to `main`, or merging its own PRs without human approval.
   - Mixing `docs/*` governance updates with `chore/`/`ci/` code fixes in the same branch/PR.
   - Running paid VLM/LLM API calls during patrols.
+  - Auto-closing, mutating, or demanding code PRs on open human newcomer `[Task]` / `good first issue` walkthrough, research, or verification Issues.
 
 ---
 

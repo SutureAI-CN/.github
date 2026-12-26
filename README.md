@@ -2,6 +2,7 @@
 
 This repository is the single source of truth for **`SutureAI-CN`** engineering governance, layered AI Agent specifications, cross-repo contracts, daily debug/deploy/runner utilities, and reusable CI gates:
 
+- [`CONTRIBUTING.md`](./CONTRIBUTING.md) — Public Chinese newcomer onboarding & horizontal task-claiming guide (project walkthroughs, research, verification, Issue reporting & 1-page briefings)
 - [`profile/README.md`](./profile/README.md) — Public GitHub Organization homepage
 - [`AGENTS.md`](./AGENTS.md) — **L0** Organization Agent Constitution, Fast-Start protocol, & on-demand routing index
 - [`docs/agents/`](./docs/agents/) — **L1** On-demand specialized specifications:

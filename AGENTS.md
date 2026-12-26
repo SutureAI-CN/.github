@@ -42,10 +42,16 @@ For repository-specific commands and step-by-step registry recipes, read the tar
 
 ---
 
-## 3. Agent Role Roster
+## 3. Team & Agent Division of Labor
 
 | Role | Scope | Trigger Mode | Primary Entrypoint |
 | :--- | :--- | :--- | :--- |
-| **Feature / Code Agent** | Scoped `feat/*`, `fix/*`, `refactor/*` implementation + offline tests | On task dispatch | L0 + `snapshot` + target L2 `AGENTS.md` & `extension-playbook.md` |
-| **Docs Agent** | Standalone `docs/*` branches (guides, specs, `AGENTS.md`, templates) | On task dispatch / `doc-drift` list | L0 + `git-and-pr-workflow.md` + `doc-drift` output |
+| **Human Newcomer / Contributor** | Project walkthroughs, literature/dataset/product research, black-box testing & scoring verification, filing reproducible Issues, and 1-page Chinese briefings with reference links (**no core code editing**) | Horizontal `[Task]` / `good first issue` threads | [`CONTRIBUTING.md`](./CONTRIBUTING.md) |
+| **Feature / Code Agent** | Core `feat/*`, `fix/*`, `refactor/*` engineering + offline tests (consuming verified human Issues & briefings) | On Lead task dispatch | L0 + `snapshot` + target L2 `AGENTS.md` & `extension-playbook.md` |
+| **Docs Agent** | Standalone `docs/*` branches (guides, specs, `AGENTS.md`, templates) | On Lead task dispatch / `doc-drift` list | L0 + `git-and-pr-workflow.md` + `doc-drift` output |
 | **Maintainer & Inspector Agent (`eco-maintainer`)** | Cross-repo patrol, boundary/registry/contract/doc-drift audits, bounded `--fix`, deploy-check | **Manual on-demand only** (no cron/bot schedules) | [`docs/agents/maintainer-inspector-agent.md`](./docs/agents/maintainer-inspector-agent.md) |
+
+**Agent Collaboration Rules for Current Team Focus**:
+1. **Lead + AI Agents Own Core Coding**: Treat human-filed verification Issues, video timestamp failure cases, and research briefings as high-priority upstream engineering inputs.
+2. **Respect Non-Coding Newcomer Threads**: Never close, reject, or demand a code PR on a human newcomer `[Task]` / `good first issue` thread (their deliverables are Issue-comment briefings, attached reference links, and spawned Issues), and never overwrite human Issue comments.
+3. **Human-Gated Knowledge Base**: Never auto-ingest newcomer research briefings into private `SutureAI-CN/wiki` unless explicitly instructed by the Lead Maintainer after milestone review.
