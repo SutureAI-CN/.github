@@ -40,6 +40,12 @@ Medical students practising basic surgical suturing rarely receive timely, struc
 
 ---
 
+### Contributing & Team Onboarding
+
+New team members and collaborators do **not** need to start with core feature coding — please read our Chinese horizontal task guide ([`CONTRIBUTING.md`](https://github.com/SutureAI-CN/.github/blob/main/CONTRIBUTING.md)) to claim project walkthroughs, literature/dataset research, black-box scoring verification, and structured Issue reporting tasks.
+
+---
+
 ### Contact
 
 - **Email**: [ancore.fghn.13@gmail.com](mailto:ancore.fghn.13@gmail.com)

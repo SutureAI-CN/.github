@@ -69,3 +69,11 @@ Multiple agents or humans frequently work across `code/platform`, `code/scoring`
 - **Conventional Commits**: `<type>(<scope>): <imperative English summary>`.
 - **Merge Strategy**: Human reviewer performs **Squash and merge** and deletes the source branch.
 - **Hard Agent Safety**: Agents MUST NOT `--force` push, push directly to `main`, merge their own PRs without explicit human approval, or modify branch protection/secrets.
+
+---
+
+## 5. Human Newcomer Tasks vs. AI Engineering Tasks
+
+- **Human Newcomer Horizontal Tasks** (`[Task]` / `good first issue`, governed by [`CONTRIBUTING.md`](../../CONTRIBUTING.md)): Focused on project walkthroughs, literature/dataset/product research, black-box testing & scoring verification, filing reproducible Issues, and posting 1-page Chinese briefings with external/shared-drive reference links. These tasks complete inside the Issue thread and spawned Issues — **they do NOT require code branches or PRs**.
+- **AI Engineering Tasks** (`agent-task`, `feat`, `fix`, `refactor`, `ci`, `docker`, `docs`): Executed by the Lead Maintainer + AI Agents via the GitHub Flow + Docs-vs-Code PR pipeline above, consuming verified Issues and findings produced by human members.
+- **Agent Rule**: Never demand code PRs from human newcomers, never auto-close open newcomer research/verification Issues for lacking linked PRs, and never commit raw PDFs/videos linked in newcomer reports into Git repositories.
