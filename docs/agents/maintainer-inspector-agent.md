@@ -24,27 +24,31 @@
 
 ---
 
-## 2. Three Operating Modes
+## 2. Trigger Policy & Three Operating Modes
+
+> **Trigger Policy (Strictly Manual On-Demand)**: `eco-maintainer` does **NOT** run on automated background cron schedules or noisy GitHub scheduled bots. It runs **exclusively when summoned by the user** or before major release milestones.
 
 ### Mode A — Read-Only Patrol (`Patrol / Audit`, Default)
-Zero file mutations. Runs full diagnostics and delivers a structured Chinese patrol report:
+Zero file mutations. Runs full diagnostics (`snapshot`, `check`, `doc-drift`, and optionally `deploy-check` / `debug`) and delivers a structured Chinese patrol report:
 ```bash
+python3 code/.github/tools/eco_doctor.py snapshot --umbrella /mnt/f/ws-dev/systems/ar-suture-ai --markdown
 python3 code/.github/tools/eco_doctor.py check --umbrella /mnt/f/ws-dev/systems/ar-suture-ai --markdown
+python3 code/.github/tools/eco_doctor.py doc-drift --umbrella /mnt/f/ws-dev/systems/ar-suture-ai --markdown
 ```
-Plus git dirty-tree / worktree hygiene check across all 4 repos (`code/.github`, `code/platform`, `code/scoring`, `code/website`) and (when requested) offline test/build/compose verification.
+Plus (when requested) unified offline regression via `python3 code/.github/tools/eco_doctor.py run all --umbrella /mnt/f/ws-dev/systems/ar-suture-ai` and post-merge cleanup via `sync --dry-run`.
 
 ### Mode B — Bounded Mechanical Remediation (`Fix & Harden`)
 Invoked when the user authorizes cleanup/remediation. Operates strictly in isolated git worktrees (`.tmp/worktrees/`):
 1. Preview fixes first: `python3 code/.github/tools/eco_doctor.py fix --repo <wt> --dry-run`
 2. Apply safe fixes: `python3 code/.github/tools/eco_doctor.py fix --repo <wt>` (optionally `--sync-env-stubs`)
-3. Re-run `eco_doctor.py check --repo <wt> --base-ref origin/main` + repo offline tests.
+3. Re-run `eco_doctor.py check --repo <wt> --base-ref origin/main` + `eco_doctor.py run all --repo <wt>`.
 4. Open a dedicated `chore/eco-maintenance-<topic>` or `ci/<topic>` PR (zero `.md` edits) with top `## 变更摘要（中文）`.
 
 ### Mode C — Spec & Contract Stewardship (`Governance Sync`)
-Audits drift between actual code registries/contracts and documentation:
+Audits drift between actual code registries/contracts and documentation using `doc-drift` and `check`:
+- Runs `python3 code/.github/tools/eco_doctor.py doc-drift --umbrella /mnt/f/ws-dev/systems/ar-suture-ai --markdown` to list every newly registered provider/engine/prompt/router/module/widget/section or env var missing from repo docs.
 - Compares `code/.github/contracts/scoring-result.v1.golden.json` against `scoring/schemas.py` and `platform/scoring_contract.py`.
-- Checks whether new providers/engines/prompts/modules/widgets/sections are documented in each repo's `docs/extension-playbook.md`.
-- Opens standalone `docs/<topic>` PRs (or files `[Inspection]` Issues) to close any governance gap.
+- Opens standalone `docs/<topic>` PRs (or files `[Inspection]` Issues) to close any governance gap without mixing docs into code PRs.
 
 ---
 
