@@ -195,6 +195,29 @@ def run_repo_tasks(
                         logs.append(out)
                 continue
 
+            if kind == "wiki":
+                if task in {"test", "all"}:
+                    if (repo / "tests").is_dir():
+                        rc, out = _run_cmd(
+                            [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"],
+                            repo,
+                        )
+                        logs.append(f"[{'PASS' if rc == 0 else 'FAIL'}] {name}/test (unittest)")
+                        if rc != 0:
+                            all_ok = False
+                            logs.append(out)
+                    doctor = repo / "scripts" / "wiki_doctor.py"
+                    if doctor.is_file():
+                        rc2, out2 = _run_cmd(
+                            [sys.executable, str(doctor), "check", "--repo", str(repo)],
+                            repo,
+                        )
+                        logs.append(f"[{'PASS' if rc2 == 0 else 'FAIL'}] {name}/wiki_doctor check")
+                        if rc2 != 0:
+                            all_ok = False
+                            logs.append(out2)
+                continue
+
             if task in {"test", "all"}:
                 if kind == "platform":
                     bt = tmp_root / "pytest-platform"

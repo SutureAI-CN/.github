@@ -38,9 +38,9 @@ REQUIRED_GITIGNORE_TOKENS = (
 
 NEUTRAL_BRIDGE_PATHS = frozenset({".env.example", "server/.env.example"})
 DOC_EXACT_NAMES = frozenset(
-    {"AGENTS.md", "README.md", "QUICKSTART.md", "PULL_REQUEST_TEMPLATE.md"}
+    {"AGENTS.md", "README.md", "QUICKSTART.md", "PULL_REQUEST_TEMPLATE.md", "CONTRIBUTING.md"}
 )
-DOC_EXTENSIONS = frozenset({".tex", ".pdf"})
+DOC_EXTENSIONS = frozenset({".tex", ".pdf", ".bib"})
 
 HOST_PATH_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"[A-Za-z]:\\Users\\"), "hardcoded Windows user path"),
@@ -97,6 +97,8 @@ def detect_repo_kind(repo: Path) -> str:
     name = repo.name.lower()
     if name == ".github" or (repo / "PULL_REQUEST_TEMPLATE.md").is_file():
         return ".github"
+    if name == "wiki" or (repo / "scripts" / "wiki_doctor.py").is_file():
+        return "wiki"
     if (repo / "src" / "suture_scoring").is_dir():
         return "scoring"
     if (repo / "server" / "app").is_dir() and (repo / "src").is_dir():

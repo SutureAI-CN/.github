@@ -18,7 +18,8 @@ if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
 import eco_doctor  # noqa: E402
-from suture_eco.doc_drift import check_repo_doc_drift  # noqa: E402
+from suture_eco.checks import classify_path_for_docs_vs_code, detect_repo_kind  # noqa: E402
+from suture_eco.doc_drift import check_repo_doc_drift, check_umbrella_doc_drift  # noqa: E402
 from suture_eco.ops import (  # noqa: E402
     format_debug_markdown,
     run_debug_diagnostics,
@@ -295,6 +296,36 @@ class OpsAndRunnerTests(unittest.TestCase):
             self.assertEqual(rc, 0)
             parsed = json.loads(buf.getvalue())
             self.assertEqual(len(parsed["repos"]), 3)
+
+    def test_wiki_repo_detection_bib_classification_snapshot_and_readonly_drift(self) -> None:
+        self.assertEqual(classify_path_for_docs_vs_code("papers/refs.bib"), "doc")
+        self.assertEqual(classify_path_for_docs_vs_code("CONTRIBUTING.md"), "doc")
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            self._build_mock_umbrella(root)
+            wiki = root / "code" / "wiki"
+            _init_repo(wiki)
+            (wiki / "wiki").mkdir(parents=True)
+            (wiki / "papers").mkdir(parents=True)
+            (wiki / "wiki" / "INDEX.md").write_text("# Wiki Index\n", encoding="utf-8")
+            (wiki / "papers" / "INDEX.md").write_text("# Papers Index\n", encoding="utf-8")
+            _git(wiki, "add", ".")
+            _git(wiki, "commit", "-m", "init wiki")
+
+            self.assertEqual(detect_repo_kind(wiki), "wiki")
+            snap = collect_umbrella_snapshot(root)
+            wiki_entry = next(r for r in snap["repos"] if r["name"] == "wiki")
+            self.assertEqual(wiki_entry["registries"]["wikiPages"], [])
+            self.assertEqual(wiki_entry["registries"]["paperCards"], [])
+
+            drift_report = check_umbrella_doc_drift(root)
+            self.assertTrue(
+                any(
+                    f.repo == "wiki" and "never auto-generate" in f.message and not f.fixable
+                    for f in drift_report.findings
+                )
+            )
 
 
 if __name__ == "__main__":
