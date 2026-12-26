@@ -1,0 +1,199 @@
+{
+  "schemaVersion": 1,
+  "dimensionKeys": [
+    "efficiency",
+    "accuracy",
+    "procedural_flow",
+    "safety",
+    "product_quality"
+  ],
+  "scoringStages": [
+    "verify",
+    "detect_instruments",
+    "track_hands",
+    "segment_steps",
+    "score_dimensions"
+  ],
+  "reportStages": [
+    "write_report",
+    "link_evidence"
+  ],
+  "severities": [
+    "normal",
+    "warning",
+    "error"
+  ],
+  "baselineTaskIds": [
+    "simple-suturing",
+    "knot-tying",
+    "needle-handling"
+  ],
+  "requiredTopLevelFields": [
+    "schemaVersion",
+    "overallScore",
+    "confidence",
+    "completed",
+    "durationSeconds",
+    "dimensions",
+    "events",
+    "notes",
+    "model"
+  ],
+  "optionalTopLevelFields": [
+    "processingMs",
+    "notesZh"
+  ],
+  "forbiddenWireFields": [
+    "narrative"
+  ],
+  "validSamples": [
+    {
+      "name": "minimal_valid_v1",
+      "payload": {
+        "schemaVersion": 1,
+        "overallScore": 78,
+        "confidence": 0.82,
+        "completed": true,
+        "durationSeconds": 64.5,
+        "dimensions": [
+          { "key": "efficiency", "score": 80 },
+          { "key": "accuracy", "score": 76 }
+        ],
+        "events": [
+          {
+            "t": 4.0,
+            "severity": "normal",
+            "code": "needle_pickup",
+            "label": "Needle pickup completed"
+          }
+        ],
+        "notes": [],
+        "model": {
+          "name": "vlm_events",
+          "version": "0.2.0"
+        }
+      }
+    },
+    {
+      "name": "full_bilingual_v1",
+      "payload": {
+        "schemaVersion": 1,
+        "overallScore": 72,
+        "confidence": 0.75,
+        "completed": false,
+        "durationSeconds": 118.2,
+        "dimensions": [
+          { "key": "efficiency", "score": 74, "metrics": { "idleRatio": 0.14 } },
+          { "key": "accuracy", "score": 70, "metrics": { "retryCount": 2 } },
+          { "key": "procedural_flow", "score": 72 },
+          { "key": "safety", "score": 68 },
+          { "key": "product_quality", "score": 76 }
+        ],
+        "events": [
+          {
+            "t": 12.0,
+            "endT": 18.5,
+            "severity": "warning",
+            "code": "insertion_retry",
+            "label": "Repeated needle insertion attempt",
+            "labelZh": "重复进针尝试",
+            "detail": "Second insertion attempt required before exiting pad.",
+            "detailZh": "首次进针未一次到位，进行了二次调整。",
+            "clip": true,
+            "confidence": 0.84,
+            "impact": 3.5
+          },
+          {
+            "t": 115.0,
+            "severity": "error",
+            "code": "recording_interrupted",
+            "label": "Recording stopped before final knot",
+            "labelZh": "录像在最后一个结完成前中断",
+            "detail": "Video ended during knot tying.",
+            "detailZh": "视频在打结过程中结束。",
+            "clip": true,
+            "confidence": 0.91,
+            "impact": 10.0
+          }
+        ],
+        "notes": [
+          "Recording ended before the second suture round completed."
+        ],
+        "notesZh": [
+          "录像在第二轮缝合完成前结束。"
+        ],
+        "model": {
+          "name": "vlm_events",
+          "version": "0.2.0"
+        },
+        "processingMs": 14820
+      }
+    }
+  ],
+  "invalidSamples": [
+    {
+      "name": "unsorted_events",
+      "reason": "events must be sorted ascending by t",
+      "payload": {
+        "schemaVersion": 1,
+        "overallScore": 80,
+        "confidence": 0.8,
+        "completed": true,
+        "durationSeconds": 30.0,
+        "dimensions": [{ "key": "efficiency", "score": 80 }],
+        "events": [
+          { "t": 15.0, "severity": "normal", "code": "step_b", "label": "Second step" },
+          { "t": 5.0, "severity": "normal", "code": "step_a", "label": "First step" }
+        ],
+        "notes": [],
+        "model": { "name": "test", "version": "0.1.0" }
+      }
+    },
+    {
+      "name": "narrative_leaked_on_wire",
+      "reason": "narrative is reserved for local demo annotations",
+      "payload": {
+        "schemaVersion": 1,
+        "overallScore": 80,
+        "confidence": 0.8,
+        "completed": true,
+        "durationSeconds": 30.0,
+        "dimensions": [{ "key": "efficiency", "score": 80 }],
+        "events": [],
+        "notes": [],
+        "narrative": { "summary": "Should not cross wire" },
+        "model": { "name": "test", "version": "0.1.0" }
+      }
+    },
+    {
+      "name": "unknown_dimension_key",
+      "reason": "dimension key must be one of canonical dimensionKeys",
+      "payload": {
+        "schemaVersion": 1,
+        "overallScore": 80,
+        "confidence": 0.8,
+        "completed": true,
+        "durationSeconds": 30.0,
+        "dimensions": [{ "key": "speed_bonus", "score": 80 }],
+        "events": [],
+        "notes": [],
+        "model": { "name": "test", "version": "0.1.0" }
+      }
+    },
+    {
+      "name": "boolean_score",
+      "reason": "overallScore must be strict integer, not boolean",
+      "payload": {
+        "schemaVersion": 1,
+        "overallScore": true,
+        "confidence": 0.8,
+        "completed": true,
+        "durationSeconds": 30.0,
+        "dimensions": [{ "key": "efficiency", "score": 80 }],
+        "events": [],
+        "notes": [],
+        "model": { "name": "test", "version": "0.1.0" }
+      }
+    }
+  ]
+}
