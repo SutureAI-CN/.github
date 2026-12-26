@@ -22,6 +22,7 @@ Do **NOT** spend turns running broad `find` scans or improvising WSL/Windows ven
 4. **Docker-First Split-Node Topology & Zero Host Leakage**: Cloud node hosts `platform: 8000` and `website: 8080 -> :8010`; compute node hosts `scoring: 127.0.0.1:9000` (internal-only, accessed via authenticated tunnel/private network or `host.docker.internal:9000` in local Docker debug). Never commit `.env`, secrets, DBs, videos, `.tmp/`, or hardcoded local paths.
 5. **Strict `main` & Issue-First Safety**: File/link an Issue (`Closes #<id>`), branch off `main`, use Conventional Commits. Agents MUST NOT force-push, push directly to `main`, or merge PRs without explicit human approval.
 6. **Offline CI & Executable Pre-Flight Gate**: All CI/unit tests MUST remain 100% offline (zero paid VLM/LLM API calls). Every repo invokes `SutureAI-CN/.github/.github/workflows/reusable-eco-gate.yml@main` on PRs to `main`.
+7. **Human-Curated Private Wiki (`SutureAI-CN/wiki`)**: `code/wiki` is a **private**, human-curated developer wiki & literature repository updated **manually after major milestones**. AI agents MUST NEVER autonomously generate, backfill, or modify `code/wiki` content during code tasks or patrols; only run read-only `doc-drift` reminders or execute explicit human-reviewed authoring/validation requests.
 
 ---
 
