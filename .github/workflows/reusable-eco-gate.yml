@@ -1,0 +1,62 @@
+name: Reusable Ecosystem Governance Gate
+
+on:
+  workflow_call:
+    inputs:
+      org_ref:
+        description: "Ref of SutureAI-CN/.github to load eco_doctor from"
+        type: string
+        default: "main"
+      strict_warnings:
+        description: "Fail the gate on warnings as well as errors"
+        type: boolean
+        default: false
+      check_pr_policy:
+        description: "Enforce docs-vs-code branch split and Chinese PR summary on pull_request events"
+        type: boolean
+        default: true
+
+jobs:
+  eco-gate:
+    name: Ecosystem doctor & policy gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout target repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Checkout SutureAI-CN/.github tooling
+        uses: actions/checkout@v4
+        with:
+          repository: SutureAI-CN/.github
+          ref: ${{ inputs.org_ref }}
+          path: .tmp/_org_github
+
+      - name: Run eco_doctor checks
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          CHECK_PR_POLICY: ${{ inputs.check_pr_policy }}
+          STRICT_WARNINGS: ${{ inputs.strict_warnings }}
+        run: |
+          args=(check --repo . --markdown)
+          if [ "$STRICT_WARNINGS" = "true" ]; then
+            args+=(--strict-warnings)
+          fi
+          if [ "$EVENT_NAME" = "pull_request" ] && [ "$CHECK_PR_POLICY" = "true" ]; then
+            printf '%s' "$PR_BODY" > .tmp/_pr_body.md
+            args+=(--base-ref "origin/${BASE_REF}" --branch-name "${HEAD_REF}" --ci-pr-body .tmp/_pr_body.md)
+          fi
+          set +e
+          python3 .tmp/_org_github/tools/eco_doctor.py "${args[@]}" | tee .tmp/_eco_summary.md
+          status=${PIPESTATUS[0]}
+          set -e
+          if [ -n "${GITHUB_STEP_SUMMARY:-}" ] && [ -f .tmp/_eco_summary.md ]; then
+            cat .tmp/_eco_summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+          rm -rf .tmp/_org_github .tmp/_pr_body.md .tmp/_eco_summary.md
+          exit "$status"

@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  eco-tools:
+    name: Ecosystem doctor unit tests & self-check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run eco_doctor unit tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Self-check .github repository
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          args=(check --repo . --markdown)
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            mkdir -p .tmp
+            printf '%s' "$PR_BODY" > .tmp/_pr_body.md
+            args+=(--base-ref "origin/${BASE_REF}" --branch-name "${HEAD_REF}" --ci-pr-body .tmp/_pr_body.md)
+          fi
+          python3 tools/eco_doctor.py "${args[@]}"
+          rm -f .tmp/_pr_body.md
