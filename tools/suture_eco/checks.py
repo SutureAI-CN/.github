@@ -42,11 +42,14 @@ DOC_EXACT_NAMES = frozenset(
 )
 DOC_EXTENSIONS = frozenset({".tex", ".pdf"})
 
-HOST_LEAK_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
+HOST_PATH_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"[A-Za-z]:\\Users\\"), "hardcoded Windows user path"),
     (re.compile(r"[A-Za-z]:\\ws-dev\\"), "hardcoded local workspace path"),
     (re.compile(r"/mnt/[a-z]/ws-dev/"), "hardcoded WSL mount workspace path"),
     (re.compile(r"/home/[A-Za-z0-9_.-]+/"), "hardcoded Linux home directory path"),
+)
+
+SECRET_TOKEN_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"\b(?:ghp|gho)_[A-Za-z0-9]{20,}\b"), "possible GitHub token"),
     (re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b"), "possible API secret key"),
     (re.compile(r"\bAIza[0-9A-Za-z_-]{20,}\b"), "possible Google API key"),
@@ -439,7 +442,23 @@ def check_decoupling(repo: Path, repo_name: str, repo_kind: str) -> list[Finding
         except OSError:
             continue
 
-        for pattern, label in HOST_LEAK_PATTERNS:
+        non_comment_text = "\n".join(
+            line
+            for line in text.splitlines()
+            if not line.lstrip().startswith(("#", "//", "*"))
+        )
+        for pattern, label in HOST_PATH_PATTERNS:
+            if pattern.search(non_comment_text):
+                findings.append(
+                    Finding(
+                        check="decoupling",
+                        severity="error",
+                        repo=repo_name,
+                        path=rel,
+                        message=f"Potential host/secret leakage detected: {label}.",
+                    )
+                )
+        for pattern, label in SECRET_TOKEN_PATTERNS:
             if pattern.search(text):
                 findings.append(
                     Finding(

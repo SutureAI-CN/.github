@@ -119,6 +119,7 @@ class EcoDoctorTests(unittest.TestCase):
             _init_git_repo(scoring)
             (scoring / "src" / "suture_scoring").mkdir(parents=True)
             (scoring / "src" / "suture_scoring" / "bad.py").write_text(
+                '# Example comment path (e.g. C:\\Users\\alice\\clip.mp4) should not false-positive\n'
                 'PATH = "/mnt/f/ws-dev/systems/ar-suture-ai"\n',
                 encoding="utf-8",
             )
@@ -129,6 +130,7 @@ class EcoDoctorTests(unittest.TestCase):
             _git(scoring, "add", ".")
             findings = check_decoupling(scoring, "scoring", "scoring")
             messages = "\n".join(f.message for f in findings)
+            self.assertNotIn("Windows user path", messages)
             self.assertIn("WSL mount workspace path", messages)
             self.assertIn("127.0.0.1:", messages)
 
