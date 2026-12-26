@@ -1,0 +1,45 @@
+name: Ecosystem Inspection Finding
+description: Report a hygiene, decoupling, registry, contract-drift, or agent-governance finding from eco-maintainer / eco_doctor
+title: "[Inspection] "
+labels: ["inspection"]
+body:
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - P0 — Blocking security, secret leak, or cross-repo contract break
+        - P1 — Decoupling, registry parity, or CI gate violation
+        - P2 — Hygiene warning, env drift, or documentation sync gap
+    validations:
+      required: true
+  - type: dropdown
+    id: check_id
+    attributes:
+      label: eco_doctor Check ID
+      options:
+        - hygiene
+        - line-endings
+        - docs-vs-code
+        - pr-summary
+        - decoupling
+        - env-sync
+        - registries
+        - contracts
+        - governance-sync
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Observed Evidence (Exact Repo, Paths & Command Output)
+      description: Paste exact `eco_doctor.py` output or offending file paths.
+    validations:
+      required: true
+  - type: textarea
+    id: remediation
+    attributes:
+      label: Recommended Remediation & Target Branch Type
+      description: Specify whether this is fixable via `eco_doctor.py fix`, requires a `refactor/*` / `fix/*` PR, or a standalone `docs/*` PR.
+    validations:
+      required: true

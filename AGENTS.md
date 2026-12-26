@@ -1,124 +1,52 @@
-# SutureAI-CN Organization Engineering & Agent Collaboration Standards
+# SutureAI-CN Organization Agent Constitution (L0 Index)
 
-> **Audience**: All AI coding agents (Antigravity, Claude Code, Codex, Copilot, etc.) and human engineers working in any `SutureAI-CN` repository.
->
-> **Scope**: Organization-wide mandatory baseline. Each repository's root `AGENTS.md` adds repo-specific commands, ports, and boundaries on top of this document.
-
----
-
-## 1. Approval & PR Summary Rule (Mandatory Top Chinese Block)
-
-Every Pull Request description and every agent handoff / approval submission **MUST** begin at the very top with a handwritten **Chinese** summary section (`## 变更摘要（中文）`):
-
-- Explain in **2–5 clear, plain-Chinese sentences** written for a human reviewer:
-  1. **到底改了什么** (what actually changed in concrete terms),
-  2. **为什么这么改** (the problem solved or goal achieved),
-  3. **影响了哪些模块/接口/配置** (scope & blast radius), and
-  4. **如何验证** (exact tests/builds run and results).
-- **STRICTLY FORBIDDEN** at the top of a PR or approval message:
-  - Raw `git log` dumps or commit subject lists,
-  - Generic boilerplate ("updated files", "fixed bugs", "refactored code"),
-  - English-only summaries without the top Chinese block.
-- Technical checklists, linked issues, and English implementation notes belong **below** the Chinese summary.
+> **Audience**: All AI coding agents and human engineers operating in any `SutureAI-CN` repository.
+> **Layered Loading Rule**: Read **only this L0 index** first, then load the exact L1/L2 document(s) needed for your task from the routing table below. Never preload unrelated specs.
 
 ---
 
-## 2. Strict Documentation-vs-Code Separation (Hard Rule)
+## 1. Six Non-Negotiable Organization Invariants
 
-Documentation changes easily bloat diffs, pollute agent context windows, and tangle doc edits with code rollbacks. Therefore:
-
-- **NEVER mix documentation work with functional code changes in the same branch or PR.**
-- **Pure documentation PRs** (`docs/**`, `README.md`, `QUICKSTART.md`, architecture notes, specs, guides, `.tex`, PDFs, `AGENTS.md`, templates) MUST live on their own `docs/<short-topic>` branch and be submitted as standalone PRs.
-- **Code PRs** (`src/`, `server/`, `backend/`, `frontend/`, `tests/`, `Dockerfile`, `docker-compose.yml`, `.github/workflows/`) MUST touch only code, tests, and runtime/container config.
-  - **Only permitted tiny exception**: updating `.env.example` for a newly added env var, or a 1–3 line CLI/endpoint reference strictly required to keep an existing command accurate. Any new doc file or multi-paragraph documentation update MUST go into a separate `docs/<short-topic>` PR.
-- When an agent discovers outdated docs while working on a code task, it MUST **note the doc gap in the PR or open a follow-up `docs` Issue** rather than editing unrelated documentation in the same PR.
-
----
-
-## 3. Architecture & Decoupling Principles
-
-1. **Cross-Repository Decoupling**:
-   - Services across `SutureAI-CN` (`platform`, `scoring`, `website`, and private ops/gateway repos) communicate **strictly via versioned HTTP JSON contracts** (e.g., `/v1/jobs`, `schemaVersion: 1`, `/api/v1/*`).
-   - NEVER import source code across repositories and NEVER share a single SQLite database file across services.
-2. **Intra-Repository Decoupling**:
-   - **Frontend / Backend**: Frontend code communicates with backend code strictly through `/api/*` HTTP endpoints so clients can be split into independent repositories later with zero backend refactor.
-   - **Code vs. Prompts / Content / Config**: Keep LLM/VLM prompts in `prompts/`, website articles/metadata in `content/`, and runtime secrets/endpoints in environment variables (`.env`, never committed).
-   - **Extension via Registries**: Add new capabilities through established plugin/provider interfaces (`ScoringProvider`, `ScoringEngine`, `MODULE_REGISTRY`, `widgets/registry.js`) instead of adding hardcoded conditionals to core routers.
-3. **Single-Goal Scope**:
-   - One branch / one PR = one clear goal. Do not perform unsolicited refactors outside the task boundary.
+1. **Top Plain-Chinese PR & Approval Header**: Every PR description and approval handoff MUST start at line 1 with `## 变更摘要（中文）` (2–5 plain-Chinese sentences: what changed, why, scope, and exact verification; never raw `git log`).
+2. **Strict Docs-vs-Code Separation**: Documentation edits (`AGENTS.md`, `README.md`, `docs/**`, `ISSUE_TEMPLATE/**`, `*.md` outside runtime `content/`) MUST live on standalone `docs/<topic>` branches/PRs — NEVER mixed with functional code or CI PRs.
+3. **Decoupling & Registry-First Extension**: Cross-repo communication uses versioned HTTP JSON contracts only (zero cross-repo imports or shared SQLite files). Frontend talks to backend strictly via `/api/*`. Add new capabilities via established registries (`ProviderRegistry`, `RouterRegistry`, `EngineRegistry`, `PromptRegistry`, `MODULE_REGISTRY`, `WidgetRegistry`, `WIDGET_REGISTRY`, `SECTION_REGISTRY`) instead of core-router `if/elif` chains.
+4. **Docker-First & Zero Host Leakage**: Port allocation is `platform: 8000`, `website: 8080 -> :8010`, `scoring: 127.0.0.1:9000` (internal-only). Never commit `.env`, secrets, DBs, videos, `.tmp/`, or hardcoded local paths (`C:\Users\`, `F:\ws-dev`, `/mnt/f/`).
+5. **Issue-First & Hard Git Safety**: File/link an Issue (`Closes #<id>`), branch off `main` (or stack cleanly on an open PR base when dependent), use Conventional Commits. Agents MUST NOT force-push, push directly to `main`, or merge PRs without explicit human approval.
+6. **Offline CI & Executable Pre-Flight Gate**: All CI/unit tests MUST remain 100% offline (zero paid VLM/LLM API calls). Run `eco_doctor.py` before opening any PR.
 
 ---
 
-## 4. Docker-First Development & Runtime Hygiene
+## 2. On-Demand L1 Specification Routing Table
 
-All deployable services in `SutureAI-CN` are developed and delivered **Docker-first**:
+Load **only** the file(s) matching your current task:
 
-1. **Required Container Assets** (per service repo):
-   - Minimal, reproducible `Dockerfile` (multi-stage build for frontend assets; non-root runtime user; explicit `HEALTHCHECK`),
-   - `.dockerignore` (exclude `.git`, `.venv`, `node_modules`, `.env`, `data/`, `uploads/`, `.tmp/`),
-   - `docker-compose.yml` for one-command local & server startup (`docker compose up --build`),
-   - `.env.example` documenting every required/optional environment variable.
-2. **Organization Port Allocation** (prevents collisions on single-host deployments):
-
-| Service Repo | Default Port | Exposure Policy |
+| When your task involves... | Read this L1 doc | Skip if... |
 | :--- | :--- | :--- |
-| `platform` | `8000` (unified web + `/api` container port) | Public via reverse proxy (`app.<domain>`) |
-| `website` | `8080` host (`frontend` :80 -> `backend` :8010) | Public via reverse proxy (`<domain>`) |
-| `scoring` | `127.0.0.1:9000` | **Internal / localhost only** — never expose directly to public internet |
-| Ops / Gateway (private) | `80` / `443` | Public TLS gateway; admin/agent channel strictly authenticated & restricted |
+| Branching, dirty working trees, parallel worktrees, Docs-vs-Code boundaries, Issue/PR creation | [`docs/agents/git-and-pr-workflow.md`](./docs/agents/git-and-pr-workflow.md) | Pure read-only code Q&A |
+| Adding providers, engines, prompts, routers, widgets, sections, or evolving `ScoringResult` v1 | [`docs/agents/architecture-and-registries.md`](./docs/agents/architecture-and-registries.md) | Pure CI or editorial copy edit |
+| Running tests/builds on WSL + Windows dual-mount, Dockerfiles, Compose, `.gitattributes` | [`docs/agents/dual-env-and-docker.md`](./docs/agents/dual-env-and-docker.md) | Pure docs-only PR |
+| Full-repo health patrol, hygiene/contract audit, bounded `--fix`, or filing `[Inspection]` issues | [`docs/agents/maintainer-inspector-agent.md`](./docs/agents/maintainer-inspector-agent.md) | Regular scoped feature/fix task |
 
-3. **Zero Host Leakage**:
-   - NEVER hardcode local drive paths (`C:/Users/...`, `D:/...`, `F:/...`), personal server IPs, API keys, or `.pem` files in code, Dockerfiles, or Compose files.
-   - Mount mutable runtime data (`data/`, `uploads/`, `content/`) as Docker volumes rather than baking them into images.
-   - Keep ephemeral agent/debug artifacts strictly inside `.tmp/` (gitignored) and clean them up before committing.
+For repository-specific commands and step-by-step registry recipes, read the target repo's **L2** `AGENTS.md` and `docs/extension-playbook.md`.
 
 ---
 
-## 5. Issue Workflow
+## 3. Agent Role Roster
 
-1. **File an Issue First**: Any new feature, bug fix, refactor, Docker/CI change, or delegated agent task MUST have an Issue (trivial 1-line typo fixes exempt).
-2. **Use Organization Issue Forms**:
-   - `agent_task.yml` — Delegated AI agent tasks (must specify Goal, Allowed File Boundaries, Out-of-Scope, and Exact Verification Commands).
-   - `feature.yml` — New feature or enhancement.
-   - `bug.yml` — Reproducible defect.
-3. **Standard Labels**: `feat`, `fix`, `refactor`, `docs`, `docker`, `ci`, `agent-task`, `blocked`.
-4. **Traceability**: Every non-trivial PR MUST link its Issue via `Closes #<id>` or `Refs #<id>`.
+| Role | Scope | Primary Entrypoint |
+| :--- | :--- | :--- |
+| **Feature / Code Agent** | Scoped `feat/*`, `fix/*`, `refactor/*` implementation + offline tests | L0 + target L2 `AGENTS.md` + `extension-playbook.md` |
+| **Docs Agent** | Standalone `docs/*` branches (guides, specs, `AGENTS.md`, templates) | L0 + `git-and-pr-workflow.md` |
+| **Maintainer & Inspector Agent (`eco-maintainer`)** | Cross-repo patrol, boundary/registry/contract audits, bounded mechanical `--fix`, governance sync | [`docs/agents/maintainer-inspector-agent.md`](./docs/agents/maintainer-inspector-agent.md) |
 
 ---
 
-## 6. Branching, Commits & Merge Policy
+## 4. Executable Pre-Flight Command
 
-1. **GitHub Flow (`main` is always releasable)**:
-   - NEVER commit or push feature/fix work directly to `main`.
-   - Always branch from up-to-date `main` using a typed prefix:
-     - `feat/<short-topic>`
-     - `fix/<short-topic>`
-     - `refactor/<short-topic>`
-     - `docker/<short-topic>`
-     - `ci/<short-topic>`
-     - `docs/<short-topic>` *(strictly docs-only!)*
-     - `chore/<short-topic>`
-2. **Conventional Commits**:
-   - Use concise English commit subjects: `<type>(<scope>): <imperative summary>` (e.g., `feat(scoring): add 4x4 montage phase engine`, `docs(platform): update scoring contract v1`).
-3. **Merge Strategy**:
-   - Default to **Squash and merge** to keep `main` history linear and clean.
-   - Delete the source branch immediately after merge and clean up any local git worktrees.
-4. **Hard Agent Safety Boundaries**:
-   - Agents MUST NOT force-push (`--force`), push directly to `main`, merge their own PRs without explicit human approval, alter branch protection rules, or touch production secrets.
+```bash
+# Single-repo pre-PR gate (checks hygiene, line endings, decoupling, env sync, registries, contracts, docs-vs-code)
+python3 ../\.github/tools/eco_doctor.py check --repo . --base-ref origin/main --markdown
 
----
-
-## 7. CI / CD Requirements
-
-### Continuous Integration (Mandatory on Every PR & `push` to `main`)
-No PR may be merged while any check is failing or skipped:
-1. **Build Verification**: Frontend `npm ci && npm run build` (must succeed cleanly).
-2. **Automated Offline Tests**: Backend `pytest` with external VLM/LLM/paid APIs mocked (**CI MUST NEVER incur paid API spend**).
-3. **Container Validation**: `docker compose config -q` (and image build check where applicable).
-4. **Hygiene Gate**: Zero tracked `.env` files, private keys (`.pem`, `.key`), local databases (`.db*`), raw videos (`.mp4`), or `.tmp/` files.
-
-### Continuous Delivery (Controlled Release)
-1. Deploy **only** from `main` (or immutable release tags `vX.Y.Z`) after all CI gates are green.
-2. Every service MUST expose a lightweight health endpoint (`/api/health` or `/v1/health`).
-3. Server updates MUST verify the health endpoint after container switch/restart and roll back immediately if unhealthy.
-4. Deployment credentials live strictly in GitHub Environment Secrets or host-local secure storage — never inside Git repositories.
+# Umbrella multi-repo patrol (run from ar-suture-ai root)
+python3 code/.github/tools/eco_doctor.py check --umbrella . --markdown
+```
